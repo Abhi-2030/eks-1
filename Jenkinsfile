@@ -48,7 +48,7 @@ pipeline {
                 echo "Uploading WAR file to S3..."
 
                 aws s3 cp gameoflife.war \
-                    s3://${S3_BUCKET}/gameoflife.war \
+                    s3://iron-man-1/gameoflife.war \
                     --region ${AWS_REGION}
 
                 echo "WAR file uploaded successfully."
