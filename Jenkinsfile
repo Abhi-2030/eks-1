@@ -12,7 +12,7 @@ pipeline {
         EKS_CLUSTER = 'devops'
         ECR_REPO    = 'gameoflife'
         APP_NAME    = 'gameoflife'
-        S3_BUCKET   = 'YOUR_BUCKET_NAME'
+        S3_BUCKET   = 'gameoflife-java21'
     }
 
     stages {
@@ -29,15 +29,15 @@ pipeline {
                     url: 'https://github.com/Abhi-2030/games.git'
 
                 sh '''
-                echo "Checking repository files..."
-                pwd
-                ls -la
-                ls -la k8s/
+                    echo "Checking repository files..."
 
-                test -f gameoflife.war
-                test -f Dockerfile
-                test -f k8s/deployment.yaml
-                test -f k8s/service.yaml
+                    ls -la
+                    ls -la k8s/
+
+                    test -f gameoflife.war
+                    test -f Dockerfile
+                    test -f k8s/deployment.yaml
+                    test -f k8s/service.yaml
                 '''
             }
         }
@@ -45,13 +45,13 @@ pipeline {
         stage('Upload WAR to S3') {
             steps {
                 sh '''
-                echo "Uploading WAR file to S3..."
+                    echo "Uploading WAR file to S3..."
 
-                aws s3 cp gameoflife.war \
-                    s3://abhi-devops-artifacts/gameoflife.war \
-                    --region ${AWS_REGION}
+                    aws s3 cp gameoflife.war \
+                        s3://${S3_BUCKET}/gameoflife.war \
+                        --region ${AWS_REGION}
 
-                echo "WAR file uploaded successfully."
+                    echo "WAR file uploaded successfully."
                 '''
             }
         }
@@ -73,18 +73,18 @@ pipeline {
         stage('Create ECR Repository') {
             steps {
                 sh '''
-                if ! aws ecr describe-repositories \
-                    --repository-names ${ECR_REPO} \
-                    --region ${AWS_REGION} >/dev/null 2>&1
-                then
-                    echo "Creating ECR repository..."
+                    if ! aws ecr describe-repositories \
+                        --repository-names ${ECR_REPO} \
+                        --region ${AWS_REGION} >/dev/null 2>&1
+                    then
+                        echo "Creating ECR repository..."
 
-                    aws ecr create-repository \
-                        --repository-name ${ECR_REPO} \
-                        --region ${AWS_REGION}
-                else
-                    echo "ECR repository already exists."
-                fi
+                        aws ecr create-repository \
+                            --repository-name ${ECR_REPO} \
+                            --region ${AWS_REGION}
+                    else
+                        echo "ECR repository already exists."
+                    fi
                 '''
             }
         }
@@ -92,7 +92,9 @@ pipeline {
         stage('Docker Build') {
             steps {
                 sh '''
-                docker build -t ${APP_NAME}:${BUILD_NUMBER} .
+                    echo "Building Docker image..."
+
+                    docker build -t ${APP_NAME}:${BUILD_NUMBER} .
                 '''
             }
         }
@@ -100,8 +102,8 @@ pipeline {
         stage('ECR Login') {
             steps {
                 sh '''
-                aws ecr get-login-password --region ${AWS_REGION} |
-                docker login --username AWS --password-stdin ${ECR_URL}
+                    aws ecr get-login-password --region ${AWS_REGION} |
+                    docker login --username AWS --password-stdin ${ECR_URL}
                 '''
             }
         }
@@ -109,9 +111,9 @@ pipeline {
         stage('Push Image to ECR') {
             steps {
                 sh '''
-                docker tag ${APP_NAME}:${BUILD_NUMBER} ${IMAGE}
+                    docker tag ${APP_NAME}:${BUILD_NUMBER} ${IMAGE}
 
-                docker push ${IMAGE}
+                    docker push ${IMAGE}
                 '''
             }
         }
@@ -119,11 +121,11 @@ pipeline {
         stage('Connect to EKS') {
             steps {
                 sh '''
-                aws eks update-kubeconfig \
-                    --region ${AWS_REGION} \
-                    --name ${EKS_CLUSTER}
+                    aws eks update-kubeconfig \
+                        --region ${AWS_REGION} \
+                        --name ${EKS_CLUSTER}
 
-                kubectl get nodes
+                    kubectl get nodes
                 '''
             }
         }
@@ -131,18 +133,18 @@ pipeline {
         stage('Deploy to EKS') {
             steps {
                 sh '''
-                echo "Updating Kubernetes image..."
+                    echo "Updating Kubernetes image..."
 
-                sed -i "s|IMAGE_PLACEHOLDER|${IMAGE}|g" \
-                    k8s/deployment.yaml
+                    sed -i "s|IMAGE_PLACEHOLDER|${IMAGE}|g" \
+                        k8s/deployment.yaml
 
-                echo "Applying Kubernetes manifests..."
+                    echo "Applying Kubernetes manifests..."
 
-                kubectl apply -f k8s/deployment.yaml
-                kubectl apply -f k8s/service.yaml
+                    kubectl apply -f k8s/deployment.yaml
+                    kubectl apply -f k8s/service.yaml
 
-                kubectl rollout status deployment/gameoflife \
-                    --timeout=180s
+                    kubectl rollout status deployment/gameoflife \
+                        --timeout=180s
                 '''
             }
         }
@@ -150,14 +152,14 @@ pipeline {
         stage('Verify Deployment') {
             steps {
                 sh '''
-                echo "Deployment status:"
-                kubectl get deployments
+                    echo "Deployment status:"
+                    kubectl get deployments
 
-                echo "Pods and worker nodes:"
-                kubectl get pods -o wide
+                    echo "Pods and worker nodes:"
+                    kubectl get pods -o wide
 
-                echo "Service status:"
-                kubectl get svc gameoflife-service
+                    echo "Service status:"
+                    kubectl get svc gameoflife-service
                 '''
             }
         }
@@ -174,9 +176,9 @@ pipeline {
 
         always {
             sh '''
-            if [ -n "$ECR_URL" ]; then
-                docker logout "$ECR_URL" || true
-            fi
+                if [ -n "$ECR_URL" ]; then
+                    docker logout "$ECR_URL" || true
+                fi
             '''
         }
     }
