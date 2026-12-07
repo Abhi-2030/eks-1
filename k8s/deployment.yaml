@@ -13,7 +13,7 @@ spec:
         app: gameoflife
     spec:
       nodeSelector:
-        eks.amazonaws.com/nodegroup: my-node-grp
+        eks.amazonaws.com/nodegroup: my-node
       containers:
         - name: gameoflife
           image: IMAGE_PLACEHOLDER
