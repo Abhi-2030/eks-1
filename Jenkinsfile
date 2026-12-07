@@ -117,19 +117,19 @@ pipeline {
                 '''
             }
         }
-
-        stage('Connect to EKS') {
+         stage('Update Kubeconfig') {
             steps {
                 sh '''
                     aws eks update-kubeconfig \
-                        --region ${AWS_REGION} \
-                        --name ${EKS_CLUSTER}
+                    --region $AWS_REGION \
+                    --name $EKS_CLUSTER
 
                     kubectl get nodes
                 '''
             }
         }
 
+        
         stage('Deploy to EKS') {
             steps {
                 sh '''
