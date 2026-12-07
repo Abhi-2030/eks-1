@@ -3,7 +3,7 @@ pipeline {
     agent {
         node {
             label 'built-in'
-            customWorkspace '/root/kk'
+            customWorkspace '/var/jenkins_home/kk'
         }
     }
 
