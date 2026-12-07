@@ -12,6 +12,7 @@ pipeline {
         EKS_CLUSTER = 'devops'
         ECR_REPO    = 'gameoflife'
         APP_NAME    = 'gameoflife'
+        S3_BUCKET   = 'YOUR_BUCKET_NAME'
     }
 
     stages {
@@ -41,6 +42,20 @@ pipeline {
             }
         }
 
+        stage('Upload WAR to S3') {
+            steps {
+                sh '''
+                echo "Uploading WAR file to S3..."
+
+                aws s3 cp gameoflife.war \
+                    s3://${S3_BUCKET}/gameoflife.war \
+                    --region ${AWS_REGION}
+
+                echo "WAR file uploaded successfully."
+                '''
+            }
+        }
+
         stage('Get AWS Account ID') {
             steps {
                 script {
@@ -59,13 +74,14 @@ pipeline {
             steps {
                 sh '''
                 if ! aws ecr describe-repositories \
-                    --repository-names $ECR_REPO \
-                    --region $AWS_REGION >/dev/null 2>&1
+                    --repository-names ${ECR_REPO} \
+                    --region ${AWS_REGION} >/dev/null 2>&1
                 then
                     echo "Creating ECR repository..."
+
                     aws ecr create-repository \
-                        --repository-name $ECR_REPO \
-                        --region $AWS_REGION
+                        --repository-name ${ECR_REPO} \
+                        --region ${AWS_REGION}
                 else
                     echo "ECR repository already exists."
                 fi
@@ -84,8 +100,8 @@ pipeline {
         stage('ECR Login') {
             steps {
                 sh '''
-                aws ecr get-login-password --region $AWS_REGION |
-                docker login --username AWS --password-stdin $ECR_URL
+                aws ecr get-login-password --region ${AWS_REGION} |
+                docker login --username AWS --password-stdin ${ECR_URL}
                 '''
             }
         }
@@ -94,6 +110,7 @@ pipeline {
             steps {
                 sh '''
                 docker tag ${APP_NAME}:${BUILD_NUMBER} ${IMAGE}
+
                 docker push ${IMAGE}
                 '''
             }
@@ -103,8 +120,8 @@ pipeline {
             steps {
                 sh '''
                 aws eks update-kubeconfig \
-                    --region $AWS_REGION \
-                    --name $EKS_CLUSTER
+                    --region ${AWS_REGION} \
+                    --name ${EKS_CLUSTER}
 
                 kubectl get nodes
                 '''
@@ -114,16 +131,18 @@ pipeline {
         stage('Deploy to EKS') {
             steps {
                 sh '''
-                echo "Updating Kubernetes deployment image..."
+                echo "Updating Kubernetes image..."
 
-                sed -i "s|IMAGE_PLACEHOLDER|${IMAGE}|g" k8s/deployment.yaml
+                sed -i "s|IMAGE_PLACEHOLDER|${IMAGE}|g" \
+                    k8s/deployment.yaml
 
-                echo "Applying Kubernetes deployment..."
+                echo "Applying Kubernetes manifests..."
 
                 kubectl apply -f k8s/deployment.yaml
                 kubectl apply -f k8s/service.yaml
 
-                kubectl rollout status deployment/gameoflife --timeout=180s
+                kubectl rollout status deployment/gameoflife \
+                    --timeout=180s
                 '''
             }
         }
@@ -134,7 +153,7 @@ pipeline {
                 echo "Deployment status:"
                 kubectl get deployments
 
-                echo "Pod status and worker node:"
+                echo "Pods and worker nodes:"
                 kubectl get pods -o wide
 
                 echo "Service status:"
