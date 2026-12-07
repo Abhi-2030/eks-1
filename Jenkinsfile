@@ -24,23 +24,23 @@ pipeline {
         }
 
         stage('Git Checkout') {
-            steps {
-                git branch: 'master',
-                    url: 'https://github.com/Abhi-2030/games.git'
+    steps {
+        git branch: 'master',
+            url: 'https://github.com/Abhi-2030/eks-1.git'
 
-                sh '''
-                    echo "Checking repository files..."
+        sh '''
+            echo "Checking repository files..."
 
-                    ls -la
-                    ls -la k8s/
+            ls -la
+            ls -la k8s/
 
-                    test -f gameoflife.war
-                    test -f Dockerfile
-                    test -f k8s/deployment.yaml
-                    test -f k8s/service.yaml
-                '''
-            }
-        }
+            test -f gameoflife.war
+            test -f Dockerfile
+            test -f k8s/deployment.yaml
+            test -f k8s/service.yaml
+        '''
+    }
+}
 
         stage('Upload WAR to S3') {
             steps {
