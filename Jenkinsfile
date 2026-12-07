@@ -28,14 +28,20 @@ pipeline {
                     url: 'https://github.com/Abhi-2030/games.git'
 
                 sh '''
-                ls -lh gameoflife.war
-                ls -lh Dockerfile
-                ls -lh k8s/
+                echo "Checking repository files..."
+                pwd
+                ls -la
+                ls -la k8s/
+
+                test -f gameoflife.war
+                test -f Dockerfile
+                test -f k8s/deployment.yaml
+                test -f k8s/service.yaml
                 '''
             }
         }
 
-        stage('Create ECR Repository') {
+        stage('Get AWS Account ID') {
             steps {
                 script {
                     env.AWS_ACCOUNT_ID = sh(
@@ -46,17 +52,22 @@ pipeline {
                     env.ECR_URL = "${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
                     env.IMAGE = "${ECR_URL}/${ECR_REPO}:${BUILD_NUMBER}"
                 }
+            }
+        }
 
+        stage('Create ECR Repository') {
+            steps {
                 sh '''
                 if ! aws ecr describe-repositories \
                     --repository-names $ECR_REPO \
                     --region $AWS_REGION >/dev/null 2>&1
                 then
+                    echo "Creating ECR repository..."
                     aws ecr create-repository \
                         --repository-name $ECR_REPO \
                         --region $AWS_REGION
                 else
-                    echo "ECR repository already exists"
+                    echo "ECR repository already exists."
                 fi
                 '''
             }
@@ -103,7 +114,11 @@ pipeline {
         stage('Deploy to EKS') {
             steps {
                 sh '''
+                echo "Updating Kubernetes deployment image..."
+
                 sed -i "s|IMAGE_PLACEHOLDER|${IMAGE}|g" k8s/deployment.yaml
+
+                echo "Applying Kubernetes deployment..."
 
                 kubectl apply -f k8s/deployment.yaml
                 kubectl apply -f k8s/service.yaml
@@ -116,8 +131,13 @@ pipeline {
         stage('Verify Deployment') {
             steps {
                 sh '''
+                echo "Deployment status:"
                 kubectl get deployments
+
+                echo "Pod status and worker node:"
                 kubectl get pods -o wide
+
+                echo "Service status:"
                 kubectl get svc gameoflife-service
                 '''
             }
@@ -126,7 +146,7 @@ pipeline {
 
     post {
         success {
-            echo 'Application successfully deployed to EKS!'
+            echo 'Game of Life successfully deployed to AWS EKS!'
         }
 
         failure {
