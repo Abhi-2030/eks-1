@@ -128,7 +128,21 @@ pipeline {
                 '''
             }
         }
+      stage('Check AWS Identity') {
+    steps {
+        sh '''
+            echo "Checking AWS identity..."
+            aws sts get-caller-identity
 
+            echo "Checking EKS token generation..."
+            aws eks get-token \
+                --region ap-south-1 \
+                --cluster-name devops \
+                --query 'status.expirationTimestamp' \
+                --output text
+        '''
+    }
+}
         
         stage('Deploy to EKS') {
             steps {
