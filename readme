@@ -1,0 +1,42 @@
+first launch eks cluster 
+check cluster security group and all inbound rules
+launch node group using little instance use t3.small
+launch jenkins container 
+use jenkins/jenkins:lts
+docker run -d \
+  --name jenkins-server \
+  -p 8081:8080 \
+  -p 50000:50000 \
+  -v jenkins_home:/var/jenkins_home \
+  -v /var/run/docker.sock:/var/run/docker.sock \
+  jenkins/jenkins:lts
+
+8081:8080 – Access Jenkins dashboard through EC2 public IP on port 8081.
+50000:50000 – Jenkins agent communication.
+jenkins_home – Persists Jenkins data.
+docker.sock – Allows Jenkins to use the EC2 host's Docker daemon.
+
+then go inside cont using this cmd
+docker exec -u root -it jenkins-server bash
+
+then install docker inside the cont
+apt-get update
+apt-get install -y docker.io
+
+then aws cli 
+
+apt-get update
+apt-get install -y curl unzip
+cd /tmp
+curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
+unzip -q awscliv2.zip
+./aws/install
+
+start jenkins 
+
+for eks use 
+aws eks update-kubeconfig \
+  --region ap-south-1 \
+  --name devops
+
+ok 
