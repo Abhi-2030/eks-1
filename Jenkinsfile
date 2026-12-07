@@ -13,6 +13,7 @@ pipeline {
         ECR_REPO    = 'gameoflife'
         APP_NAME    = 'gameoflife'
         S3_BUCKET   = 'gameoflife-java21'
+        AWS_PAGER = ''
     }
 
     stages {
