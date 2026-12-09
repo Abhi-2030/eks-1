@@ -1,5 +1,5 @@
 first launch eks cluster 
-check cluster security group and all inbound rules
+check cluster security group and all inbound rules  / this is imp beacause if not chnages this not group will not launched
 launch node group using little instance use t3.small
 launch jenkins container 
 use jenkins/jenkins:lts
