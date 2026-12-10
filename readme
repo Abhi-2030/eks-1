@@ -4,6 +4,7 @@ sometimes IAM persmission prblem arrives role is attached but in role policy doe
 sometimes vpc gets problem so check this 
 Enable auto-assign public IPv4 address   do this go to subnet and click on this and go to action and subnet setting you see thsi
 launch node group using little instance use t3.small
+after the 4 days of sturggle node group finally launched (big achievment right now)
 launch jenkins container 
 use jenkins/jenkins:lts
 docker run -d \
