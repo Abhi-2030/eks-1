@@ -2,7 +2,9 @@ first launch eks cluster
 check cluster security group and all inbound rules  / this is imp beacause if not chnages this not group will not launched
 sometimes IAM persmission prblem arrives role is attached but in role policy does not attached so during role allocation click on edit role and check all policies
 sometimes vpc gets problem so check this 
-Enable auto-assign public IPv4 address   do this go to subnet and click on this and go to action and subnet setting you see thsi
+sometimes Enable auto-assign public IPv4 address   do this go to subnet and click on this and go to action and subnet setting you see thsi
+sometimes if vpc gets problem so create our own vpc and add two public subnet and one rt and associate subnet and then launch internet gatway and update routes dont forget attach igw to vpc
+     and communication ec2 instance should be in our newly created vpc not in default vpc
 launch node group using little instance use t3.small
 after the 4 days of sturggle node group finally launched (big achievment right now)
 launch jenkins container 
