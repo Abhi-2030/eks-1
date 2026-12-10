@@ -1,5 +1,6 @@
 first launch eks cluster 
 check cluster security group and all inbound rules  / this is imp beacause if not chnages this not group will not launched
+sometimes IAM persmission prblem arrives role is attached but in role policy does not attached so during role allocation click on edit role and check all policies
 launch node group using little instance use t3.small
 launch jenkins container 
 use jenkins/jenkins:lts
